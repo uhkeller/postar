@@ -1,0 +1,73 @@
+{
+  "name": "postar",
+  "displayName": "Postar: targets pipeline viewer",
+  "description": "Interactive viewer for R targets pipelines in Positron: highlight dependencies, search, run and load targets.",
+  "version": "0.1.0",
+  "publisher": "uhkeller",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0",
+    "positron": "^2026.1.0"
+  },
+  "categories": ["Visualization", "Data Science"],
+  "activationEvents": [
+    "workspaceContains:_targets.R"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "postar.show", "title": "Show Pipeline", "category": "Postar" },
+      { "command": "postar.refresh", "title": "Refresh Pipeline", "category": "Postar" }
+    ],
+    "configuration": {
+      "title": "Postar",
+      "properties": {
+        "postar.refreshOnPipelineRun": {
+          "type": "boolean",
+          "default": true,
+          "description": "Refresh automatically when the targets metadata changes (live status while tar_make() runs, also when started outside Postar)."
+        },
+        "postar.refreshOnFileChange": {
+          "type": "boolean",
+          "default": false,
+          "description": "Refresh automatically when R files or files under data/ change (every save, including auto-save)."
+        },
+        "postar.autoRefreshDelay": {
+          "type": "number",
+          "default": 1500,
+          "description": "Debounce delay (ms) for automatic refreshes."
+        },
+        "postar.rscriptPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to Rscript. Empty: derive from the active R session, else use Rscript on PATH."
+        },
+        "postar.definitionExclude": {
+          "type": "string",
+          "default": "^(renv|packrat|_targets|\\.[^/]*)/",
+          "description": "Perl regex of project-relative paths not scanned for target definitions."
+        },
+        "postar.showFunctions": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show global functions and objects (not only targets) by default."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run typecheck && node esbuild.mjs --production && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@hpcc-js/wasm-graphviz": "1.30.0",
+    "@posit-dev/positron": "0.2.15",
+    "@types/node": "20.19.0",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

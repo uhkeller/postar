@@ -1,0 +1,163 @@
+:root {
+  --fg: var(--vscode-editor-foreground, #333);
+  --bg: var(--vscode-editor-background, #fff);
+  --muted: var(--vscode-descriptionForeground, #888);
+  --border: var(--vscode-panel-border, #8884);
+  --accent: var(--vscode-focusBorder, #0a84ff);
+  --node-stroke: var(--vscode-editor-foreground, #333);
+
+  --st-uptodate: #3aa55d;
+  --st-outdated: #3c8dde;
+  --st-errored: #e5484d;
+  --st-dispatched: #f5a524;
+  --st-canceled: #9b9b9b;
+  --st-none: #9b9b9b;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--vscode-font-family, system-ui);
+  font-size: var(--vscode-font-size, 13px);
+}
+body { display: flex; flex-direction: column; }
+
+/* ---------------------------------------------------------------- toolbar */
+#toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+#toolbar .sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 2px; }
+#toolbar button, .seg button {
+  background: var(--vscode-button-secondaryBackground, #eee);
+  color: var(--vscode-button-secondaryForeground, inherit);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+#toolbar button:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground, #ddd); }
+#toolbar button:disabled { opacity: 0.45; cursor: default; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button:first-child { border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button.on {
+  background: var(--vscode-button-background, #0a84ff);
+  color: var(--vscode-button-foreground, #fff);
+}
+#toolbar input[type=search], #toolbar input[type=number] {
+  background: var(--vscode-input-background, #fff);
+  color: var(--vscode-input-foreground, inherit);
+  border: 1px solid var(--vscode-input-border, #8886);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font: inherit;
+}
+#toolbar input[type=search] { width: 14em; }
+#toolbar input[type=number] { width: 3.5em; }
+#toolbar input:focus { outline: 1px solid var(--accent); }
+#toolbar label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+#btn-refresh { display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; }
+#btn-refresh svg { display: block; transform-origin: 50% 50%; }
+body.busy #btn-refresh svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#new-chip {
+  background: color-mix(in srgb, var(--st-dispatched) 25%, transparent);
+  border: 1px dashed var(--st-dispatched);
+  border-radius: 10px;
+  padding: 1px 8px;
+  cursor: pointer;
+}
+#new-chip .x { margin-left: 4px; opacity: 0.7; }
+#new-chip .x:hover { opacity: 1; }
+
+/* ---------------------------------------------------------------- canvas */
+#canvas { flex: 1; position: relative; overflow: hidden; cursor: grab; }
+#canvas:active { cursor: grabbing; }
+#graph { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#graph svg { display: block; overflow: visible; }
+
+/* Node text and default shapes follow the theme */
+g.n text { fill: var(--fg); font-family: var(--vscode-font-family, Helvetica); }
+g.n path, g.n polygon, g.n ellipse { stroke: var(--node-stroke); stroke-width: 1; }
+g.e path { stroke: var(--muted); stroke-width: 1; }
+g.e polygon { stroke: var(--muted); fill: var(--muted); }
+g.n { cursor: pointer; }
+
+/* Status colours: tinted fill, coloured border */
+g.n.st-uptodate :is(path, polygon, ellipse)   { fill: color-mix(in srgb, var(--st-uptodate) 22%, var(--bg)); stroke: var(--st-uptodate); }
+g.n.st-outdated :is(path, polygon, ellipse)   { fill: color-mix(in srgb, var(--st-outdated) 22%, var(--bg)); stroke: var(--st-outdated); }
+g.n.st-errored :is(path, polygon, ellipse)    { fill: color-mix(in srgb, var(--st-errored) 30%, var(--bg)); stroke: var(--st-errored); stroke-width: 2; }
+g.n:is(.st-dispatched, .st-started) :is(path, polygon, ellipse) { fill: color-mix(in srgb, var(--st-dispatched) 35%, var(--bg)); stroke: var(--st-dispatched); stroke-width: 2; animation: pulse 1s ease-in-out infinite alternate; }
+g.n:is(.st-canceled, .st-none) :is(path, polygon, ellipse) { fill: color-mix(in srgb, var(--st-none) 15%, var(--bg)); stroke: var(--st-none); }
+g.n:is(.ty-function, .ty-object) :is(path, polygon, ellipse) { fill: var(--bg); stroke: var(--muted); stroke-dasharray: 3 2; }
+g.n:is(.ty-function, .ty-object) text { fill: var(--muted); }
+@keyframes pulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Workspace: a dot-like marker via thick outer stroke on the first shape */
+g.n.ws a > :is(path, polygon):first-of-type { stroke-width: 3; stroke-dasharray: 6 2; }
+g.n.ws text { font-weight: bold; }
+
+/* New since last update */
+g.n.new :is(path, polygon, ellipse) { filter: drop-shadow(0 0 4px var(--st-dispatched)); }
+
+/* Focus mode (selection or search): dim everything not highlighted */
+body.focus g.n:not(.hl), body.focus g.e:not(.hl) { opacity: 0.18; }
+g.e.hl path { stroke: var(--accent); stroke-width: 2; }
+g.e.hl polygon { stroke: var(--accent); fill: var(--accent); }
+g.n.selected :is(path, polygon, ellipse) { stroke: var(--accent); stroke-width: 2.5; }
+g.n.selected text { font-weight: bold; }
+g.n.primary :is(path, polygon, ellipse) { stroke-width: 3.5; }
+g.n.match :is(path, polygon, ellipse) { stroke: var(--accent); stroke-width: 2.5; }
+
+/* ---------------------------------------------------------------- status bar */
+#statusbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.92em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#status.error { color: var(--vscode-errorForeground, var(--st-errored)); }
+#info { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.muted { color: var(--muted); }
+.st { font-weight: 600; }
+.st.st-outdated { color: var(--st-outdated); }
+.st.st-errored { color: var(--st-errored); }
+.st.st-dispatched { color: var(--st-dispatched); }
+
+/* ---------------------------------------------------------------- tooltip */
+#tooltip {
+  position: fixed;
+  z-index: 10;
+  max-width: 46em;
+  padding: 6px 8px;
+  background: var(--vscode-editorHoverWidget-background, #fff);
+  color: var(--vscode-editorHoverWidget-foreground, inherit);
+  border: 1px solid var(--vscode-editorHoverWidget-border, #8886);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #0003;
+  pointer-events: none;
+  line-height: 1.45;
+}
+#tooltip pre {
+  margin: 4px 0 0;
+  max-height: 16em;
+  overflow: hidden;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.92em;
+  white-space: pre-wrap;
+}
