@@ -126,6 +126,7 @@ class Controller implements vscode.Disposable {
   <span class="sep"></span>
   <button id="btn-make"title="tar_make() the selection / search matches">Make</button>
   <button id="btn-make-all" title="tar_make() everything">Make all</button>
+  <button id="btn-invalidate" title="tar_invalidate() the selection / search matches (asks first)">Invalidate</button>
   <button id="btn-load" title="tar_load() the selection / search matches">Load</button>
   <button id="btn-load-up" title="tar_load_globals() + tar_load() all upstream targets of the selection">Load upstream</button>
   <button id="btn-ws" title="tar_workspace() for the selected target">Workspace</button>
@@ -133,6 +134,7 @@ class Controller implements vscode.Disposable {
   <button id="btn-fit" title="Zoom to fit (0)">Fit</button>
   <span id="new-chip" hidden title="Targets added since you last cleared this marker. Click to search them, ⌥-click to clear."></span>
 </div>
+<div id="filters" hidden></div>
 <div id="canvas"><div id="graph"></div></div>
 <div id="statusbar"><span id="status">Loading…</span><span id="info"></span></div>
 <script nonce="${nonce}" src="${js}"></script>
@@ -268,6 +270,16 @@ class Controller implements vscode.Disposable {
       case 'load':
         await this.runInConsole((env) => `targets::tar_load(any_of(${rvec(m.names)})${env})`);
         break;
+      case 'invalidate': {
+        const what = m.names.length === 1 ? m.names[0] : `${m.names.length} targets`;
+        const ok = await vscode.window.showWarningMessage(
+          `Invalidate ${what}?`,
+          { modal: true, detail: 'tar_invalidate() removes their metadata, so they rerun on the next tar_make(). Stored values stay until then.' },
+          'Invalidate',
+        );
+        if (ok === 'Invalidate') await this.runInConsole(() => `targets::tar_invalidate(any_of(${rvec(m.names)}))`, true);
+        break;
+      }
       case 'loadUpstream':
         await this.runInConsole(
           (env) =>

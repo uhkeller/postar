@@ -13,6 +13,14 @@ export interface GraphNode {
   command: string | null;
   pattern: string | null;
   format: string | null;
+  storage: string | null;
+  retrieval: string | null;
+  deployment: string | null;
+  cue_mode: string | null;
+  error: string | null;
+  iteration: string | null;
+  memory: string | null;
+  repository: string | null;
   workspace: boolean;
   file: string | null;
   line: number | null;
@@ -41,6 +49,7 @@ export type FromWebview =
   | { type: 'clearNew' }
   | { type: 'make'; names: string[] | null }
   | { type: 'load'; names: string[] }
+  | { type: 'invalidate'; names: string[] }
   | { type: 'loadUpstream'; names: string[] }
   | { type: 'workspace'; name: string }
   | { type: 'open'; name: string };

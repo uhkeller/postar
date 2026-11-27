@@ -81,6 +81,34 @@ body.busy #btn-refresh svg { animation: spin 1s linear infinite; }
 #new-chip .x { margin-left: 4px; opacity: 0.7; }
 #new-chip .x:hover { opacity: 1; }
 
+#filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+#filters[hidden] { display: none; }
+#filters select {
+  background: var(--vscode-dropdown-background, #fff);
+  color: var(--vscode-dropdown-foreground, inherit);
+  border: 1px solid var(--vscode-dropdown-border, #8886);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font: inherit;
+}
+#filters select.on { border-color: var(--accent); outline: 1px solid var(--accent); }
+#filters button {
+  background: none;
+  border: none;
+  color: var(--vscode-textLink-foreground, var(--accent));
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
 /* ---------------------------------------------------------------- canvas */
 #canvas { flex: 1; position: relative; overflow: hidden; cursor: grab; }
 #canvas:active { cursor: grabbing; }

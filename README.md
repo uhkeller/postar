@@ -17,11 +17,13 @@ workspaces that contain `_targets.R`).
 | Invert | **Invert** or `I`: select everything that is not highlighted |
 | Select all targets | `⌘A` |
 | Search | `⌘F` or click the field; matches name and description; `Return` zooms to matches |
+| Filter | second toolbar row: format, storage, deployment, cue, error, … — only settings with more than one value in the project, listing only the values present (with counts). Combined with the search text (AND); cleared with the search |
 | Clear | `Esc`, or click the background |
 | Go to definition | double-click a node, `Return`, or **Definition** |
 | Pan / zoom | scroll or drag / pinch or ⌘/⌥+scroll, `+`/`-`, `0` or double-click background to fit |
 | Refresh | ⟳ or `R`; automatic while a pipeline runs (`postar.refreshOnPipelineRun`, on) and optionally on every R/`data/` file save (`postar.refreshOnFileChange`, off) |
 | Make | `tar_make()` on the selected target or all search matches; **Make all** for everything |
+| Invalidate | `tar_invalidate()` the selection / matches, after a confirmation |
 | Load | `tar_load()` the selection / matches into the global environment |
 | Load upstream | `tar_load_globals()` + `tar_load()` of the direct dependencies (Shift-click: everything upstream) |
 | Workspace | `tar_workspace()` for the selected target (bold, dashed border = has a workspace) |

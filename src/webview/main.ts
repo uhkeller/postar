@@ -7,6 +7,20 @@ const send = (m: FromWebview) => vscode.postMessage(m);
 
 type Dir = 'up' | 'down' | 'both';
 
+/** Target settings offered as filters, with their labels. */
+const FILTER_FIELDS = {
+  format: 'Format',
+  storage: 'Storage',
+  retrieval: 'Retrieval',
+  deployment: 'Deployment',
+  cue_mode: 'Cue',
+  error: 'Error',
+  iteration: 'Iteration',
+  memory: 'Memory',
+  repository: 'Repository',
+} as const;
+type FilterField = keyof typeof FILTER_FIELDS;
+
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $('canvas');
 const graphEl = $('graph');
@@ -34,6 +48,8 @@ const state = {
   /** Highlight the dependency chains of the selection (false: highlight the selection only) */
   expand: true,
   search: '',
+  /** Active setting filters: field → value */
+  filters: new Map<FilterField, string>(),
   dir: (saved.dir ?? 'both') as Dir,
   depth: (saved.depth ?? 0) as number,
   showGlobals: showFunEl.checked,
@@ -185,16 +201,84 @@ function reach(start: string[], adj: Map<string, string[]>, depth: number): Map<
   return dist;
 }
 
+/** Nodes matching the search text AND all active filters. */
 function searchMatches(): string[] {
   const s = state.search.trim().toLowerCase();
-  if (!s) return [];
+  if (!s && !state.filters.size) return [];
   return [...nodeEls.keys()].filter((name) => {
     const n = byName.get(name)!;
-    return name.toLowerCase().includes(s) || (n.description ?? '').toLowerCase().includes(s);
+    for (const [f, v] of state.filters) if (n[f] !== v) return false;
+    return !s || name.toLowerCase().includes(s) || (n.description ?? '').toLowerCase().includes(s);
   });
 }
 
-const searching = () => state.search.trim() !== '';
+// ------------------------------------------------------------------ filters
+
+const filtersEl = $('filters');
+
+/** Rebuild the filter row from the values present in the graph. */
+function buildFilters(g: GraphData) {
+  const targets = g.nodes.filter((n) => !isGlobal(n));
+  filtersEl.innerHTML = '';
+  let shown = 0;
+  for (const [field, label] of Object.entries(FILTER_FIELDS) as [FilterField, string][]) {
+    const counts = new Map<string, number>();
+    for (const n of targets) {
+      const v = n[field];
+      if (v != null) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    const current = state.filters.get(field);
+    if (current !== undefined && !counts.has(current)) state.filters.delete(field);
+    if (counts.size < 2) continue;
+    shown++;
+    const wrap = document.createElement('label');
+    wrap.textContent = label + ' ';
+    const sel = document.createElement('select');
+    sel.dataset.field = field;
+    sel.add(new Option('any', ''));
+    for (const [v, c] of [...counts].sort((a, b) => b[1] - a[1])) sel.add(new Option(`${v} (${c})`, v));
+    sel.value = state.filters.get(field) ?? '';
+    sel.classList.toggle('on', sel.value !== '');
+    sel.addEventListener('change', () => {
+      if (sel.value) state.filters.set(field, sel.value);
+      else state.filters.delete(field);
+      sel.classList.toggle('on', sel.value !== '');
+      // Like focusing the search field: filtering replaces the selection
+      state.selected.clear();
+      state.primary = undefined;
+      state.expand = true;
+      highlight();
+    });
+    wrap.appendChild(sel);
+    filtersEl.appendChild(wrap);
+  }
+  const clear = document.createElement('button');
+  clear.id = 'btn-clear-filters';
+  clear.textContent = 'Clear filters';
+  clear.addEventListener('click', () => {
+    clearFilters();
+    highlight();
+  });
+  filtersEl.appendChild(clear);
+  filtersEl.hidden = shown === 0;
+}
+
+/** Leave search mode: clear the search text and the filters. */
+function clearSearch() {
+  state.search = '';
+  searchEl.value = '';
+  clearFilters();
+}
+
+function clearFilters() {
+  state.filters.clear();
+  filtersEl.querySelectorAll('select').forEach((s) => {
+    s.value = '';
+    s.classList.remove('on');
+  });
+}
+
+const searching = () => state.search.trim() !== '' || state.filters.size > 0;
 
 /** Targets the action buttons apply to: search matches, else the selection. */
 function actionSet(): string[] {
@@ -219,8 +303,7 @@ function selectExactly(names: Iterable<string>) {
   state.selected = new Set([...names].filter((n) => nodeEls.has(n)));
   if (state.primary && !state.selected.has(state.primary)) state.primary = undefined;
   state.expand = false;
-  state.search = '';
-  searchEl.value = '';
+  clearSearch();
   highlight();
 }
 
@@ -245,7 +328,7 @@ function highlight() {
     el.classList.toggle('match', matches.includes(name));
   }
   for (const e of edgeEls) {
-    const on = hl.has(e.from) && hl.has(e.to) && !state.search.trim();
+    const on = hl.has(e.from) && hl.has(e.to) && !searching();
     e.el.classList.toggle('hl', on);
   }
   updateButtons();
@@ -265,6 +348,7 @@ function updateButtons() {
   const hlCount = searching() || state.selected.size ? highlightSet().size : 0;
   $<HTMLButtonElement>('btn-make').disabled = !set.length;
   $<HTMLButtonElement>('btn-load').disabled = !set.length;
+  $<HTMLButtonElement>('btn-invalidate').disabled = !set.length;
   $<HTMLButtonElement>('btn-load-up').disabled = !set.length;
   $<HTMLButtonElement>('btn-ws').disabled = !one?.workspace;
   $<HTMLButtonElement>('btn-def').disabled = !one?.file;
@@ -376,8 +460,7 @@ canvas.addEventListener('click', (e) => {
   const el = (e.target as Element).closest('g.n') as SVGGElement | null;
   const name = el?.dataset.name;
   const toggle = e.metaKey || e.ctrlKey;
-  state.search = '';
-  searchEl.value = '';
+  clearSearch();
   if (name && toggle) {
     // Cmd/Ctrl-click: add to or remove from the selection
     if (!state.selected.size) state.expand = true;
@@ -453,8 +536,7 @@ function clearAll() {
   state.selected.clear();
   state.primary = undefined;
   state.expand = true;
-  state.search = '';
-  searchEl.value = '';
+  clearSearch();
   highlight();
 }
 
@@ -463,6 +545,7 @@ $('btn-fit').addEventListener('click', () => fit());
 $('btn-make').addEventListener('click', () => send({ type: 'make', names: actionSet() }));
 $('btn-make-all').addEventListener('click', () => send({ type: 'make', names: null }));
 $('btn-load').addEventListener('click', () => send({ type: 'load', names: actionSet() }));
+$('btn-invalidate').addEventListener('click', () => send({ type: 'invalidate', names: actionSet() }));
 $('btn-load-up').addEventListener('click', (e) => {
   // Direct dependencies by default; Shift: everything upstream
   const set = actionSet();
@@ -550,6 +633,10 @@ function showTooltip(name: string | undefined, x: number, y: number) {
   if (n.seconds != null) meta.push(`${n.seconds} s`);
   if (n.bytes != null) meta.push(fmtBytes(n.bytes));
   if (n.format) meta.push(n.format);
+  if (n.cue_mode && n.cue_mode !== 'thorough') meta.push(`cue ${n.cue_mode}`);
+  if (n.deployment) meta.push(`deployment ${n.deployment}`);
+  if (n.storage) meta.push(`storage ${n.storage}`);
+  if (n.error && n.error !== 'stop') meta.push(`error ${n.error}`);
   if (n.branches) meta.push(`${n.branches} branches`);
   if (n.workspace) meta.push('workspace');
   if (meta.length) rows.push(`<span class="muted">${meta.join(' · ')}</span>`);
@@ -590,6 +677,7 @@ window.addEventListener('message', async (ev: MessageEvent<ToWebview>) => {
     state.graph = m.graph;
     state.newNames = new Set(m.newNames);
     try {
+      buildFilters(m.graph);
       await render(m.graph);
       setStatus(m.graph, m.elapsed);
       updateNewChip();

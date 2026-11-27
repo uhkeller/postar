@@ -177,14 +177,16 @@ local({
       suppressPackageStartupMessages(library(targets))
       t0 <- Sys.time()
       net <- tar_network(targets_only = FALSE, reporter = "silent")
-      man <- tar_manifest(fields = any_of(c("name", "command", "pattern", "format")),
-      )
+      # Settings offered as filters in the viewer (only those with >1 value are shown)
+      settings <- c("format", "storage", "retrieval", "deployment", "cue_mode",
+        "error", "iteration", "memory", "repository")
+      man <- tar_manifest(fields = any_of(c("name", "command", "pattern", settings)))
       ws <- tryCatch(tar_workspaces(), error = function(e) character(0))
       v <- as.data.frame(net$vertices, stringsAsFactors = FALSE)
       e <- as.data.frame(net$edges, stringsAsFactors = FALSE)
-      v$command <- man$command[match(v$name, man$name)]
-      v$pattern <- if ("pattern" %in% names(man)) man$pattern[match(v$name, man$name)] else NA
-      v$format <- if ("format" %in% names(man)) man$format[match(v$name, man$name)] else NA
+      for (f in c("command", "pattern", settings)) {
+        v[[f]] <- if (f %in% names(man)) as.character(man[[f]][match(v$name, man$name)]) else NA_character_
+      }
       v$workspace <- v$name %in% ws
       defs <- find_definitions(v$name, v$type)
       v$file <- defs$file
