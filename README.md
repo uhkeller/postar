@@ -17,7 +17,7 @@ workspaces that contain `_targets.R`).
 | Invert | **Invert** or `I`: select everything that is not highlighted |
 | Select all targets | `⌘A` |
 | Search | `⌘F` or click the field; matches name and description; `Return` zooms to matches |
-| Filter | second toolbar row: format, storage, deployment, cue, error, … — only settings with more than one value in the project, listing only the values present (with counts). Combined with the search text (AND); cleared with the search |
+| Filter | second toolbar row: branching (dynamic / static via `tar_map()` / none), format, storage, deployment, cue, error, … — only settings with more than one value in the project, listing only the values present (with counts). Combined with the search text (AND); cleared with the search |
 | Clear | `Esc`, or click the background |
 | Go to definition | double-click a node, `Return`, or **Definition** |
 | Pan / zoom | scroll or drag / pinch or ⌘/⌥+scroll, `+`/`-`, `0` or double-click background to fit |
@@ -27,10 +27,11 @@ workspaces that contain `_targets.R`).
 | Load | `tar_load()` the selection / matches into the global environment |
 | Load upstream | `tar_load_globals()` + `tar_load()` of the direct dependencies (Shift-click: everything upstream) |
 | Workspace | `tar_workspace()` for the selected target (bold, dashed border = has a workspace) |
-| Globals | show functions and other global objects as nodes |
+| Functions & objects | show the global functions and objects targets depend on (default: `postar.showFunctions`) |
 
 Node colours: green up to date, blue outdated, red errored, orange (pulsing) running, grey
-not built. Double border = dynamic branching (with branch count). Glow = new since the
+not built. Shapes follow `tar_visnetwork()`, adapted so labels fit: ellipse = regular target,
+box = dynamic branching (with branch count), house = function, inverted house = object. Glow = new since the
 marker was last cleared (the "N new" chip; click it to zoom to them, × to clear).
 
 ## How it works

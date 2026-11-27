@@ -119,7 +119,7 @@ class Controller implements vscode.Disposable {
   <label title="Depth ([ / ]), 0 = all">Depth <input id="depth" type="number" min="0" value="0"></label>
   <span class="sep"></span>
   <input id="search" type="search" placeholder="Search (⌘F)" spellcheck="false">
-  <label title="Show functions and other globals"><input id="show-fun" type="checkbox"${showFunctions ? ' checked' : ''}> Globals</label>
+  <label title="Show global functions and objects the targets depend on (default: setting postar.showFunctions)"><input id="show-fun" type="checkbox"${showFunctions ? ' checked' : ''}> Functions &amp; objects</label>
   <span class="sep"></span>
   <button id="btn-sel-hl" title="Turn the highlighted targets (chain or search matches) into the selection (S)">Select highlighted</button>
   <button id="btn-invert" title="Select everything that is not highlighted (I)">Invert</button>

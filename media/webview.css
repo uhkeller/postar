@@ -133,7 +133,7 @@ g.n:is(.ty-function, .ty-object) text { fill: var(--muted); }
 @keyframes pulse { from { opacity: 0.55; } to { opacity: 1; } }
 
 /* Workspace: a dot-like marker via thick outer stroke on the first shape */
-g.n.ws a > :is(path, polygon):first-of-type { stroke-width: 3; stroke-dasharray: 6 2; }
+g.n.ws a > :is(path, polygon, ellipse):first-of-type { stroke-width: 3; stroke-dasharray: 6 2; }
 g.n.ws text { font-weight: bold; }
 
 /* New since last update */
