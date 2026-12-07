@@ -5,6 +5,10 @@
   "version": "0.2.0",
   "publisher": "uhkeller",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/uhkeller/postar.git"
+  },
   "engines": {
     "vscode": "^1.100.0",
     "positron": "^2026.1.0"

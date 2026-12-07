@@ -70,7 +70,7 @@ From a release `.vsix`: Extensions view → `…` menu → **Install from VSIX�
 
 From source (needs Node.js ≥ 20):
 
-    git clone <repo-url> && cd positron-targets
+    git clone https://github.com/uhkeller/postar.git && cd postar
     npm ci
     npm run package
     positron --install-extension postar-0.2.0.vsix
