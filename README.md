@@ -5,6 +5,10 @@ pipeline inside [Positron](https://positron.posit.co/). Click a target to see wh
 on and what depends on it, search and filter the graph, and run `tar_make()`, `tar_load()`
 and friends in the R console without typing target names.
 
+> [!NOTE]
+> All code in this repository was written by Claude, an AI model made by Anthropic. No human
+> has reviewed it. Use it at your own risk, and please report any problems you find.
+
 ![Postar showing a pipeline with the target "sales" selected in top-down layout: its upstream and downstream chains are highlighted](docs/screenshot.png)
 
 ## Features
@@ -18,6 +22,8 @@ and friends in the R console without typing target names.
 - **Console actions.** Make, invalidate or load the selected targets or the search matches,
   load everything upstream of a target, or open a target's `tar_workspace()`.
 - **Go to definition.** Double-click a node to jump to the `tar_target()` call that defines it.
+- **Follows your theme.** Text, backgrounds, buttons and tooltips use Positron's theme colours,
+  and the graph works in light and dark themes, switching along with Positron.
 - **Nothing extra to install.** Graphviz is bundled, and the R side needs only `targets`.
 
 ## Requirements
