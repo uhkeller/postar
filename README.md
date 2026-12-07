@@ -5,7 +5,7 @@ pipeline inside [Positron](https://positron.posit.co/). Click a target to see wh
 on and what depends on it, search and filter the graph, and run `tar_make()`, `tar_load()`
 and friends in the R console without typing target names.
 
-![Postar showing a pipeline with the target "sales" selected: its upstream and downstream chains are highlighted](docs/screenshot.png)
+![Postar showing a pipeline with the target "sales" selected in top-down layout: its upstream and downstream chains are highlighted](docs/screenshot.png)
 
 ## Features
 
