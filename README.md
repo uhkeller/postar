@@ -58,11 +58,28 @@ marker was last cleared (the "N new" chip; click it to zoom to them, × to clear
   whose definitions depend on `Sys.getenv()` values set inside the console will differ.
 - A refresh costs roughly one `tar_outdated()` (a few seconds on medium pipelines).
 
+## Installation
+
+Requires Positron (the console actions use Positron's API; in VS Code the graph would work
+but the buttons would not) and the `targets` package in the project. Nothing else: Graphviz
+is bundled, and the R helper uses base R only.
+
+From a release `.vsix`: Extensions view → `…` menu → **Install from VSIX…**, or
+
+    positron --install-extension postar-0.2.0.vsix
+
+From source (needs Node.js ≥ 20):
+
+    git clone <repo-url> && cd positron-targets
+    npm ci
+    npm run package
+    positron --install-extension postar-0.2.0.vsix
+
 ## Development
 
     npm install
     npm run watch          # or: npm run build
     npm run package        # → postar-<version>.vsix
-    positron --install-extension postar-0.1.0.vsix
+    positron --install-extension postar-0.2.0.vsix
 
 A test pipeline lives in `~/my_apps/postar`.

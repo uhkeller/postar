@@ -64,6 +64,13 @@ body { display: flex; flex-direction: column; }
   font: inherit;
 }
 #toolbar input[type=search] { width: 14em; }
+.search-wrap { display: inline-flex; align-items: center; }
+.search-wrap input[type=search] { border-radius: 3px 0 0 3px !important; }
+#btn-in-code { border-radius: 0 3px 3px 0; padding: 2px 6px; font-family: var(--vscode-editor-font-family, monospace); }
+#btn-in-code.on {
+  background: var(--vscode-button-background, #0a84ff);
+  color: var(--vscode-button-foreground, #fff);
+}
 #toolbar input[type=number] { width: 3.5em; }
 #toolbar input:focus { outline: 1px solid var(--accent); }
 #toolbar label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }

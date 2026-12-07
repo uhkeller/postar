@@ -113,12 +113,16 @@ class Controller implements vscode.Disposable {
 <div id="toolbar">
   <button id="btn-refresh" title="Refresh (R)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.61-3.89" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12.6 1.6v3.2H9.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <span class="sep"></span>
+  <div class="seg" id="rankdir" title="Layout direction (L toggles)">
+    <button data-rankdir="LR" title="Left to right (L)">→</button><button data-rankdir="TB" title="Top down (L)">↓</button>
+  </div>
+  <span class="sep"></span>
   <div class="seg" id="dir" title="Highlight direction">
     <button data-dir="up" title="Upstream (U)">Up</button><button data-dir="down" title="Downstream (D)">Down</button><button data-dir="both" title="Both (B)">Both</button>
   </div>
   <label title="Depth ([ / ]), 0 = all">Depth <input id="depth" type="number" min="0" value="0"></label>
   <span class="sep"></span>
-  <input id="search" type="search" placeholder="Search (⌘F)" spellcheck="false">
+  <span class="search-wrap"><input id="search" type="search" placeholder="Search (⌘F)" spellcheck="false"><button id="btn-in-code" title="Also search target definitions: command and pattern (⌥C)">{ }</button></span>
   <label title="Show global functions and objects the targets depend on (default: setting postar.showFunctions)"><input id="show-fun" type="checkbox"${showFunctions ? ' checked' : ''}> Functions &amp; objects</label>
   <span class="sep"></span>
   <button id="btn-sel-hl" title="Turn the highlighted targets (chain or search matches) into the selection (S)">Select highlighted</button>
@@ -186,8 +190,12 @@ class Controller implements vscode.Disposable {
       const s = await positron?.runtime.getForegroundSession();
       const p = s?.runtimeMetadata.languageId === 'r' ? s.runtimeMetadata.runtimePath : undefined;
       if (p) {
-        const cand = path.join(path.dirname(p), 'Rscript');
-        if (fs.existsSync(cand)) return cand;
+        // Rscript sits next to R (R/bin); on Windows also R/bin/x64 → R/bin
+        const exe = process.platform === 'win32' ? 'Rscript.exe' : 'Rscript';
+        for (const d of [path.dirname(p), path.dirname(path.dirname(p))]) {
+          const cand = path.join(d, exe);
+          if (fs.existsSync(cand)) return cand;
+        }
       }
     } catch {
       /* fall through */
@@ -316,7 +324,9 @@ class Controller implements vscode.Disposable {
       } catch {
         wd = undefined;
       }
-      const same = wd !== undefined && path.resolve(wd) === path.resolve(dir);
+      // Windows: R reports C:/x, VS Code c:\x — compare normalised and case-insensitively
+      const norm = (p: string) => (process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p));
+      const same = wd !== undefined && norm(wd) === norm(dir);
       const full = same
         ? build('')
         : `local({\n  .wd <- setwd(${rstr(dir)})\n  on.exit(setwd(.wd))\n  ` +

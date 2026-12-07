@@ -2,22 +2,33 @@
   "name": "postar",
   "displayName": "Postar: targets pipeline viewer",
   "description": "Interactive viewer for R targets pipelines in Positron: highlight dependencies, search, run and load targets.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "uhkeller",
   "license": "MIT",
   "engines": {
     "vscode": "^1.100.0",
     "positron": "^2026.1.0"
   },
-  "categories": ["Visualization", "Data Science"],
+  "categories": [
+    "Visualization",
+    "Data Science"
+  ],
   "activationEvents": [
     "workspaceContains:_targets.R"
   ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
-      { "command": "postar.show", "title": "Show Pipeline", "category": "Postar" },
-      { "command": "postar.refresh", "title": "Refresh Pipeline", "category": "Postar" }
+      {
+        "command": "postar.show",
+        "title": "Show Pipeline",
+        "category": "Postar"
+      },
+      {
+        "command": "postar.refresh",
+        "title": "Refresh Pipeline",
+        "category": "Postar"
+      }
     ],
     "configuration": {
       "title": "Postar",

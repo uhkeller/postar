@@ -6,6 +6,7 @@ const vscode = acquireVsCodeApi();
 const send = (m: FromWebview) => vscode.postMessage(m);
 
 type Dir = 'up' | 'down' | 'both';
+type RankDir = 'LR' | 'TB';
 
 /** Target properties offered as filters: label and how to read the value. */
 const FILTER_FIELDS = {
@@ -53,10 +54,13 @@ const state = {
   /** Highlight the dependency chains of the selection (false: highlight the selection only) */
   expand: true,
   search: '',
+  /** Also match the search text against target definitions (command, pattern) */
+  inCode: (saved.inCode ?? false) as boolean,
   /** Active setting filters: field → value */
   filters: new Map<FilterField, string>(),
   dir: (saved.dir ?? 'both') as Dir,
   depth: (saved.depth ?? 0) as number,
+  rankdir: (saved.rankdir === 'TB' ? 'TB' : 'LR') as RankDir,
   showGlobals: showFunEl.checked,
   scale: 1,
   tx: 20,
@@ -75,7 +79,7 @@ let downs = new Map<string, string[]>();
 let lastDot = '';
 
 function persist() {
-  vscode.setState({ dir: state.dir, depth: state.depth });
+  vscode.setState({ dir: state.dir, depth: state.depth, rankdir: state.rankdir, inCode: state.inCode });
 }
 
 // ------------------------------------------------------------------ layout
@@ -88,7 +92,7 @@ function buildDot(g: GraphData): string {
   const visSet = new Set(vis.map((n) => n.name));
   const lines = [
     'digraph targets {',
-    '  rankdir=LR; bgcolor="transparent"; nodesep=0.18; ranksep=0.45;',
+    `  rankdir=${state.rankdir}; bgcolor="transparent"; nodesep=0.18; ranksep=0.45;`,
     '  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, height=0.28, margin="0.10,0.04", fillcolor="white", color="black"];',
     '  edge [arrowsize=0.55, color="black"];',
   ];
@@ -217,7 +221,10 @@ function searchMatches(): string[] {
     const n = byName.get(name)!;
     if (state.filters.size && isGlobal(n)) return false;
     for (const [f, v] of state.filters) if (FILTER_FIELDS[f].get(n) !== v) return false;
-    return !s || name.toLowerCase().includes(s) || (n.description ?? '').toLowerCase().includes(s);
+    if (!s) return true;
+    const fields = [name, n.description];
+    if (state.inCode) fields.push(n.command, n.pattern);
+    return fields.some((f) => (f ?? '').toLowerCase().includes(s));
   });
 }
 
@@ -364,6 +371,7 @@ function updateButtons() {
   $<HTMLButtonElement>('btn-sel-hl').disabled = !hlCount || (!state.expand && !searching());
   $<HTMLButtonElement>('btn-invert').disabled = !hlCount;
   document.querySelectorAll<HTMLButtonElement>('#dir button').forEach((b) => b.classList.toggle('on', b.dataset.dir === state.dir));
+  document.querySelectorAll<HTMLButtonElement>('#rankdir button').forEach((b) => b.classList.toggle('on', b.dataset.rankdir === state.rankdir));
 }
 
 function updateInfo(matches: string[]) {
@@ -510,14 +518,32 @@ searchEl.addEventListener('input', () => {
   state.search = searchEl.value;
   highlight();
 });
+const inCodeBtn = $<HTMLButtonElement>('btn-in-code');
+function toggleInCode() {
+  state.inCode = !state.inCode;
+  inCodeBtn.classList.toggle('on', state.inCode);
+  persist();
+  highlight();
+}
+inCodeBtn.classList.toggle('on', state.inCode);
+// Keep focus in the search field (blurring/refocusing would reset the selection)
+inCodeBtn.addEventListener('mousedown', (e) => e.preventDefault());
+inCodeBtn.addEventListener('click', toggleInCode);
+
 searchEl.addEventListener('keydown', (e) => {
+  if (e.altKey && e.code === 'KeyC') {
+    e.preventDefault();
+    toggleInCode();
+  }
   if (e.key === 'Enter') fit(searchMatches());
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') selectHighlighted();
   if (e.key === 'Escape') {
     clearAll();
     searchEl.blur();
   }
-  e.stopPropagation();
+  // No stopPropagation: the webview host listens on window for ⌘C/⌘V/⌘X/⌘Z
+  // and would never see them (paste breaks). The window handler below
+  // already ignores keys aimed at inputs.
 });
 
 depthEl.addEventListener('input', () => {
@@ -525,7 +551,6 @@ depthEl.addEventListener('input', () => {
   persist();
   highlight();
 });
-depthEl.addEventListener('keydown', (e) => e.stopPropagation());
 
 document.querySelectorAll<HTMLButtonElement>('#dir button').forEach((b) =>
   b.addEventListener('click', () => setDir(b.dataset.dir as Dir)),
@@ -534,6 +559,20 @@ function setDir(d: Dir) {
   state.dir = d;
   persist();
   highlight();
+}
+
+document.querySelectorAll<HTMLButtonElement>('#rankdir button').forEach((b) =>
+  b.addEventListener('click', () => setRankDir(b.dataset.rankdir as RankDir)),
+);
+function setRankDir(d: RankDir) {
+  if (d === state.rankdir) return;
+  state.rankdir = d;
+  persist();
+  if (state.graph) {
+    // The whole picture changes shape: refit instead of anchoring on the primary node
+    state.fitted = false;
+    render(state.graph);
+  } else updateButtons();
 }
 
 showFunEl.addEventListener('change', () => {
@@ -609,6 +648,7 @@ window.addEventListener('keydown', (e) => {
     case 'u': case 'U': setDir('up'); break;
     case 'd': case 'D': setDir('down'); break;
     case 'b': case 'B': setDir('both'); break;
+    case 'l': case 'L': if (!mod) setRankDir(state.rankdir === 'LR' ? 'TB' : 'LR'); break;
     case '[': state.depth = Math.max(0, state.depth - 1); depthEl.value = String(state.depth); persist(); highlight(); break;
     case ']': state.depth += 1; depthEl.value = String(state.depth); persist(); highlight(); break;
     case '+': case '=': zoomAt(1.25, r.width / 2, r.height / 2); break;
