@@ -30,14 +30,14 @@ and friends in the R console without typing target names.
 Download the `.vsix` file from a release, then in Positron open the Extensions view, choose
 **Install from VSIX…** from the `…` menu, and pick the file. Or, from a terminal:
 
-    positron --install-extension postar-0.2.0.vsix
+    positron --install-extension postar-0.2.1.vsix
 
 To build it from source (needs Node.js 20 or later):
 
     git clone https://github.com/uhkeller/postar.git && cd postar
     npm ci
     npm run package
-    positron --install-extension postar-0.2.0.vsix
+    positron --install-extension postar-0.2.1.vsix
 
 ## Getting started
 

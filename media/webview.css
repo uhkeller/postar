@@ -188,6 +188,20 @@ g.n.match :is(path, polygon, ellipse) { stroke: var(--accent); stroke-width: 2.5
   pointer-events: none;
   line-height: 1.45;
 }
+#hint {
+  position: fixed;
+  z-index: 11;
+  max-width: 28em;
+  padding: 3px 7px;
+  background: var(--vscode-editorHoverWidget-background, #fff);
+  color: var(--vscode-editorHoverWidget-foreground, inherit);
+  border: 1px solid var(--vscode-editorHoverWidget-border, #8886);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px #0002;
+  pointer-events: none;
+  font-size: 0.92em;
+  line-height: 1.4;
+}
 #tooltip pre {
   margin: 4px 0 0;
   max-height: 16em;

@@ -703,6 +703,49 @@ function showTooltip(name: string | undefined, x: number, y: number) {
 }
 canvas.addEventListener('mouseleave', () => (tooltip.hidden = true));
 
+// Hints for toolbar controls. Native title tooltips show only sporadically
+// inside the webview iframe, so titles move to data-hint and render here.
+const hint = document.createElement('div');
+hint.id = 'hint';
+hint.hidden = true;
+document.body.appendChild(hint);
+let hintTimer: ReturnType<typeof setTimeout> | undefined;
+let hintFor: HTMLElement | undefined;
+function hideHint() {
+  clearTimeout(hintTimer);
+  hintFor = undefined;
+  hint.hidden = true;
+}
+function showHint(el: HTMLElement) {
+  hint.textContent = el.dataset.hint!;
+  hint.hidden = false;
+  const r = el.getBoundingClientRect();
+  const w = hint.offsetWidth, h = hint.offsetHeight;
+  hint.style.left = `${Math.max(4, Math.min(r.left, window.innerWidth - w - 4))}px`;
+  hint.style.top = `${r.bottom + 6 + h > window.innerHeight ? r.top - h - 6 : r.bottom + 6}px`;
+}
+document.addEventListener('mouseover', (e) => {
+  const target = e.target as Element;
+  if (!target.closest?.('#toolbar, #filters, #statusbar')) return hideHint();
+  // Innermost element with a title or hint (a button inside a titled group wins)
+  const el = target.closest<HTMLElement>('[title], [data-hint]');
+  if (el?.title) {
+    el.dataset.hint = el.title;
+    el.removeAttribute('title');
+  }
+  if (el === hintFor) return;
+  hideHint();
+  if (!el?.dataset.hint) return;
+  hintFor = el;
+  // Short delay as with native tooltips; immediate when moving between controls
+  const wasShowing = !hint.hidden;
+  hintTimer = setTimeout(() => showHint(el), wasShowing ? 0 : 450);
+});
+document.addEventListener('mousedown', hideHint, true);
+document.addEventListener('keydown', hideHint, true);
+window.addEventListener('blur', hideHint);
+document.documentElement.addEventListener('mouseleave', hideHint);
+
 // ------------------------------------------------------------------ messages
 
 function setStatus(g: GraphData, elapsed: number) {
