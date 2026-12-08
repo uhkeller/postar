@@ -47,7 +47,7 @@ export type FromWebview =
   | { type: 'ready' }
   | { type: 'refresh' }
   | { type: 'clearNew' }
-  | { type: 'make'; names: string[] | null }
+  | { type: 'make'; names: string[] | null; local: boolean }
   | { type: 'load'; names: string[] }
   | { type: 'read'; name: string }
   | { type: 'invalidate'; names: string[] }

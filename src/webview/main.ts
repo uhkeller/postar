@@ -35,6 +35,7 @@ const infoEl = $('info');
 const searchEl = $<HTMLInputElement>('search');
 const depthEl = $<HTMLInputElement>('depth');
 const showFunEl = $<HTMLInputElement>('show-fun');
+const makeLocalEl = $<HTMLInputElement>('make-local');
 const newChip = $('new-chip');
 const tooltip = document.createElement('div');
 tooltip.id = 'tooltip';
@@ -56,6 +57,8 @@ const state = {
   search: '',
   /** Also match the search text against target definitions (command, pattern) */
   inCode: (saved.inCode ?? false) as boolean,
+  /** Run tar_make() in the console's own R process, for debugging */
+  makeLocal: (saved.makeLocal ?? false) as boolean,
   /** Active setting filters: field → value */
   filters: new Map<FilterField, string>(),
   dir: (saved.dir ?? 'both') as Dir,
@@ -68,6 +71,7 @@ const state = {
   fitted: false,
 };
 depthEl.value = String(state.depth);
+makeLocalEl.checked = state.makeLocal;
 
 let gv: Graphviz | undefined;
 /** Visible nodes of the current layout, by name */
@@ -79,7 +83,7 @@ let downs = new Map<string, string[]>();
 let lastDot = '';
 
 function persist() {
-  vscode.setState({ dir: state.dir, depth: state.depth, rankdir: state.rankdir, inCode: state.inCode });
+  vscode.setState({ dir: state.dir, depth: state.depth, rankdir: state.rankdir, inCode: state.inCode, makeLocal: state.makeLocal });
 }
 
 // ------------------------------------------------------------------ layout
@@ -591,8 +595,12 @@ function clearAll() {
 
 $('btn-refresh').addEventListener('click', () => send({ type: 'refresh' }));
 $('btn-fit').addEventListener('click', () => fit());
-$('btn-make').addEventListener('click', () => send({ type: 'make', names: actionSet() }));
-$('btn-make-all').addEventListener('click', () => send({ type: 'make', names: null }));
+$('btn-make').addEventListener('click', () => send({ type: 'make', names: actionSet(), local: state.makeLocal }));
+$('btn-make-all').addEventListener('click', () => send({ type: 'make', names: null, local: state.makeLocal }));
+makeLocalEl.addEventListener('change', () => {
+  state.makeLocal = makeLocalEl.checked;
+  persist();
+});
 $('btn-load').addEventListener('click', () => send({ type: 'load', names: actionSet() }));
 $('btn-read').addEventListener('click', () => {
   const set = actionSet();

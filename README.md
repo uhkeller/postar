@@ -94,6 +94,7 @@ The action buttons work on the selected targets, or on the search matches while 
 | --- | --- |
 | **Make** | `tar_make()` for these targets |
 | **Make all** | `tar_make()` for the whole pipeline |
+| **Local** | When ticked, Make and Make all run `tar_make(callr_function = NULL, use_crew = FALSE, as_job = FALSE)` in the console's R session, so `browser()` and `debug()` work |
 | **Invalidate** | `tar_invalidate()`, after asking for confirmation |
 | **Load** | `tar_load()` into the global environment |
 | **Read** | `tar_read()` of a single target, printing its value |

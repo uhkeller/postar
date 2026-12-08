@@ -130,6 +130,7 @@ class Controller implements vscode.Disposable {
   <span class="sep"></span>
   <button id="btn-make"title="tar_make() the selection / search matches">Make</button>
   <button id="btn-make-all" title="tar_make() everything">Make all</button>
+  <label title="Run tar_make() in this R session (callr_function = NULL, use_crew = FALSE, as_job = FALSE), so browser() and debug() work"><input id="make-local" type="checkbox"> Local</label>
   <button id="btn-invalidate" title="tar_invalidate() the selection / search matches (asks first)">Invalidate</button>
   <button id="btn-load" title="tar_load() the selection / search matches">Load</button>
   <button id="btn-read" title="tar_read() the selected target and print its value">Read</button>
@@ -272,7 +273,13 @@ class Controller implements vscode.Disposable {
         break;
       case 'make':
         await this.runInConsole(
-          () => (m.names ? `targets::tar_make(names = any_of(${rvec(m.names)}))` : 'targets::tar_make()'),
+          () => {
+            const args = [
+              ...(m.names ? [`names = any_of(${rvec(m.names)})`] : []),
+              ...(m.local ? ['callr_function = NULL', 'use_crew = FALSE', 'as_job = FALSE'] : []),
+            ];
+            return `targets::tar_make(${args.join(', ')})`;
+          },
           true,
         );
         break;
