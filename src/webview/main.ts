@@ -364,6 +364,7 @@ function updateButtons() {
   const hlCount = searching() || state.selected.size ? highlightSet().size : 0;
   $<HTMLButtonElement>('btn-make').disabled = !set.length;
   $<HTMLButtonElement>('btn-load').disabled = !set.length;
+  $<HTMLButtonElement>('btn-read').disabled = set.length !== 1;
   $<HTMLButtonElement>('btn-invalidate').disabled = !set.length;
   $<HTMLButtonElement>('btn-load-up').disabled = !set.length;
   $<HTMLButtonElement>('btn-ws').disabled = !one?.workspace;
@@ -593,6 +594,10 @@ $('btn-fit').addEventListener('click', () => fit());
 $('btn-make').addEventListener('click', () => send({ type: 'make', names: actionSet() }));
 $('btn-make-all').addEventListener('click', () => send({ type: 'make', names: null }));
 $('btn-load').addEventListener('click', () => send({ type: 'load', names: actionSet() }));
+$('btn-read').addEventListener('click', () => {
+  const set = actionSet();
+  if (set.length === 1) send({ type: 'read', name: set[0] });
+});
 $('btn-invalidate').addEventListener('click', () => send({ type: 'invalidate', names: actionSet() }));
 $('btn-load-up').addEventListener('click', (e) => {
   // Direct dependencies by default; Shift: everything upstream

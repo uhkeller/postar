@@ -20,7 +20,7 @@ and friends in the R console without typing target names.
 - **Search and filters.** Search by name and description, and optionally in the target's code.
   Filter by target settings such as format, storage, deployment or branching.
 - **Console actions.** Make, invalidate or load the selected targets or the search matches,
-  load everything upstream of a target, or open a target's `tar_workspace()`.
+  read a single target, load everything upstream of a target, or open a target's `tar_workspace()`.
 - **Go to definition.** Double-click a node to jump to the `tar_target()` call that defines it.
 - **Follows your theme.** Text, backgrounds, buttons and tooltips use Positron's theme colours,
   and the graph works in light and dark themes, switching along with Positron.
@@ -96,6 +96,7 @@ The action buttons work on the selected targets, or on the search matches while 
 | **Make all** | `tar_make()` for the whole pipeline |
 | **Invalidate** | `tar_invalidate()`, after asking for confirmation |
 | **Load** | `tar_load()` into the global environment |
+| **Read** | `tar_read()` of a single target, printing its value |
 | **Load upstream** | `tar_load_globals()` and `tar_load()` of the direct dependencies; Shift-click loads everything upstream |
 | **Workspace** | `tar_workspace()` for the selected target |
 

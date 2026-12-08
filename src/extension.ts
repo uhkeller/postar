@@ -132,6 +132,7 @@ class Controller implements vscode.Disposable {
   <button id="btn-make-all" title="tar_make() everything">Make all</button>
   <button id="btn-invalidate" title="tar_invalidate() the selection / search matches (asks first)">Invalidate</button>
   <button id="btn-load" title="tar_load() the selection / search matches">Load</button>
+  <button id="btn-read" title="tar_read() the selected target and print its value">Read</button>
   <button id="btn-load-up" title="tar_load_globals() + tar_load() all upstream targets of the selection">Load upstream</button>
   <button id="btn-ws" title="tar_workspace() for the selected target">Workspace</button>
   <button id="btn-def" title="Go to definition (double-click a node)">Definition</button>
@@ -277,6 +278,9 @@ class Controller implements vscode.Disposable {
         break;
       case 'load':
         await this.runInConsole((env) => `targets::tar_load(any_of(${rvec(m.names)})${env})`);
+        break;
+      case 'read':
+        await this.runInConsole(() => `targets::tar_read_raw(${rstr(m.name)})`);
         break;
       case 'invalidate': {
         const what = m.names.length === 1 ? m.names[0] : `${m.names.length} targets`;

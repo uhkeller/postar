@@ -49,6 +49,7 @@ export type FromWebview =
   | { type: 'clearNew' }
   | { type: 'make'; names: string[] | null }
   | { type: 'load'; names: string[] }
+  | { type: 'read'; name: string }
   | { type: 'invalidate'; names: string[] }
   | { type: 'loadUpstream'; names: string[] }
   | { type: 'workspace'; name: string }
