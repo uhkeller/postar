@@ -6,3 +6,4 @@ esbuild.mjs
 .gitignore
 docs/**
 media/icon-marketplace.svg
+.github/**

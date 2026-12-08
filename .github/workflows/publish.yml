@@ -1,0 +1,45 @@
+# Publish to Open VSX when a version tag (v1.2.3) is pushed.
+# Uses Open VSX trusted publishing: no stored token. Register this workflow once
+# on open-vsx.org under Settings → Trusted Publishers (repository uhkeller/postar,
+# workflow file publish.yml).
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Build the .vsix
+        run: npm run package
+
+      - name: Publish to Open VSX
+        run: npx --yes ovsx@1.4.0 publish postar-*.vsix --trusted-publishing
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: postar-*.vsix
