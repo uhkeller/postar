@@ -39,6 +39,9 @@
   "activationEvents": [
     "workspaceContains:_targets.R"
   ],
+  "extensionKind": [
+    "workspace"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
