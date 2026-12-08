@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (2026-12-08)
 
 - Shortcut hints in the search field and toolbar tooltips show Ctrl and Alt instead of ⌘ and
   ⌥ on Windows and Linux; the README names both.

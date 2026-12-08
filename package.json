@@ -2,7 +2,7 @@
   "name": "postar",
   "displayName": "Postar: targets pipeline viewer",
   "description": "Interactive viewer for R targets pipelines in Positron: highlight dependencies, search, run and load targets.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "uhkeller",
   "license": "MIT",
   "icon": "media/icon.png",
