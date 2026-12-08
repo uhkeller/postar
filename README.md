@@ -9,7 +9,7 @@ and friends in the R console without typing target names.
 > All code in this repository was written by Claude, an AI model made by Anthropic. No human
 > has reviewed it. Use it at your own risk, and please report any problems you find.
 
-![Postar showing a pipeline with the target "sales" selected in top-down layout: its upstream and downstream chains are highlighted](docs/screenshot.png)
+![Postar showing a pipeline with the target "sales" selected in top-down layout: its upstream and downstream chains are highlighted](https://raw.githubusercontent.com/uhkeller/postar/main/docs/screenshot.png)
 
 ## Features
 
@@ -33,17 +33,21 @@ and friends in the R console without typing target names.
 
 ## Installation
 
-Download the `.vsix` file from a release, then in Positron open the Extensions view, choose
-**Install from VSIX…** from the `…` menu, and pick the file. Or, from a terminal:
+Postar is published on [Open VSX](https://open-vsx.org/extension/uhkeller/postar), the
+registry Positron uses: open the Extensions view in Positron, search for **Postar** and click
+**Install**.
 
-    positron --install-extension postar-0.2.1.vsix
+To install a `.vsix` file instead, choose **Install from VSIX…** from the `…` menu of the
+Extensions view and pick the file, or run from a terminal:
+
+    positron --install-extension postar-0.3.0.vsix
 
 To build it from source (needs Node.js 20 or later):
 
     git clone https://github.com/uhkeller/postar.git && cd postar
     npm ci
     npm run package
-    positron --install-extension postar-0.2.1.vsix
+    positron --install-extension postar-0.3.0.vsix
 
 ## Getting started
 

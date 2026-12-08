@@ -2,9 +2,18 @@
   "name": "postar",
   "displayName": "Postar: targets pipeline viewer",
   "description": "Interactive viewer for R targets pipelines in Positron: highlight dependencies, search, run and load targets.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "publisher": "uhkeller",
   "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1e3a5f",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/uhkeller/postar#readme",
+  "bugs": {
+    "url": "https://github.com/uhkeller/postar/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/uhkeller/postar.git"
@@ -16,6 +25,16 @@
   "categories": [
     "Visualization",
     "Data Science"
+  ],
+  "keywords": [
+    "R",
+    "targets",
+    "pipeline",
+    "DAG",
+    "Positron",
+    "reproducibility",
+    "workflow",
+    "rstats"
   ],
   "activationEvents": [
     "workspaceContains:_targets.R"
