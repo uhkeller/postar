@@ -81,15 +81,15 @@ zoom to the new targets.
 | --- | --- |
 | Highlight connections | Click a node. Choose the direction with **Up**/**Down**/**Both** (`U`/`D`/`B`) and the depth with `[`/`]` (0 = all). |
 | Select several targets | ⌘/Ctrl-click adds or removes a node; the chains of all selected nodes are highlighted. |
-| Select highlighted | **Select highlighted** or `S` (`⌘Return` in the search field) makes the highlighted chain or the search matches the selection. |
+| Select highlighted | **Select highlighted** or `S` (`⌘Return`/`Ctrl+Enter` in the search field) makes the highlighted chain or the search matches the selection. |
 | Invert | **Invert** or `I` selects everything that is not highlighted. |
-| Select all | `⌘A` |
-| Search | `⌘F`, or click the search field. Matches names and descriptions; the **{ }** button (`⌥C`) also searches each target's command and pattern. `Return` zooms to the matches. |
+| Select all | `⌘A`/`Ctrl+A` |
+| Search | `⌘F`/`Ctrl+F`, or click the search field. Matches names and descriptions; the **{ }** button (`⌥C`/`Alt+C`) also searches each target's command and pattern. `Return` zooms to the matches. |
 | Filter | The second toolbar row lists the target settings that vary in your project (branching, format, storage, deployment, cue, error handling, …), with only the values that occur. Filters combine with the search text. |
 | Clear | `Esc`, or click the background. |
 | Go to definition | Double-click a node, press `Return`, or click **Definition**. |
 | Layout direction | **→**/**↓** in the toolbar, or `L`, switches between left-to-right and top-down. |
-| Pan and zoom | Scroll or drag to pan; pinch or ⌘/⌥+scroll to zoom; `+`/`-`; `0`, **Fit** or double-click the background to fit. |
+| Pan and zoom | Scroll or drag to pan; pinch, or scroll with ⌘/Ctrl or ⌥/Alt held, to zoom; `+`/`-`; `0`, **Fit** or double-click the background to fit. |
 | Refresh | ⟳ or `R`. |
 
 The action buttons work on the selected targets, or on the search matches while you search:

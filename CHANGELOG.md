@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Shortcut hints in the search field and toolbar tooltips show Ctrl and Alt instead of ⌘ and
+  ⌥ on Windows and Linux; the README names both.
+
 ## 0.3.0 (2026-12-08)
 
 - **Read** button: runs `tar_read()` on a single selected target.

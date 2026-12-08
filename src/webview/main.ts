@@ -37,6 +37,10 @@ const depthEl = $<HTMLInputElement>('depth');
 const showFunEl = $<HTMLInputElement>('show-fun');
 const makeLocalEl = $<HTMLInputElement>('make-local');
 const newChip = $('new-chip');
+// Shortcut labels are written for macOS (⌘, ⌥); elsewhere show Ctrl+ and Alt+.
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const keys = (s: string) => (isMac ? s : s.replace(/⌘/g, 'Ctrl+').replace(/⌥-?/g, 'Alt+'));
+searchEl.placeholder = keys(searchEl.placeholder);
 const tooltip = document.createElement('div');
 tooltip.id = 'tooltip';
 tooltip.hidden = true;
@@ -743,7 +747,7 @@ document.addEventListener('mouseover', (e) => {
   // Innermost element with a title or hint (a button inside a titled group wins)
   const el = target.closest<HTMLElement>('[title], [data-hint]');
   if (el?.title) {
-    el.dataset.hint = el.title;
+    el.dataset.hint = keys(el.title);
     el.removeAttribute('title');
   }
   if (el === hintFor) return;
